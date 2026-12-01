@@ -165,11 +165,17 @@ Assisted-by: Claude claude-sonnet-5-5
    - If you can't describe it cleanly, the commit is too big or mixed, return to step 2.
 6. **Write and execute the commit** following the format above.
    - Choose the type deliberately (it signals the kind of change and the SemVer impact).
-   - Single-line subject:
+   - Single-line subject (human-written commit only):
      ```bash
      git commit -m "<type>(<scope>): <subject>"
      ```
-   - Multi-line with body/footer, use a heredoc (or `git commit -v` in an editor):
+   - Single-line subject by an agent: a second `-m` becomes a separate paragraph, so the AI
+     signature lands in the footer:
+     ```bash
+     git commit -m "<type>(<scope>): <subject>" -m "Assisted-by: <Tool> <model>"
+     ```
+   - Multi-line with body/footer, use a heredoc (or `git commit -v` in an editor). For agent
+     commits, put the AI signature in `<footer(s)>`:
      ```bash
      git commit -m "$(cat <<'EOF'
      <type>(<scope>): <subject>
