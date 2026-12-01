@@ -8,7 +8,7 @@ license: MIT
 
 State lives in files, not in chat history, so any agent can stop and resume. Nothing is implemented before the user approves the plan, because silent assumptions are the most expensive mistakes.
 
-Skip this workflow for small, unambiguous work: a request of fewer than 3 tasks, with nothing to ask, no breaking-change or bug risk and nothing worth resuming (a one-line fix, a rename, a quick question). The files cost more than they save there. If such a request turns out larger or unclear, start the workflow then, from section 2.
+Skip this workflow for small, unambiguous work: a request of fewer than 3 tasks, with nothing to ask, no breaking-change or bug risk and nothing worth resuming (a one-line fix, a rename, a quick question). The files cost more than they save there. If such a request turns out larger or unclear, start the workflow then, from section 1, so the git-ignore check runs before any session file is created.
 
 A session is one chat. Its id is a timestamp `yyyyMMddHHmmss` (for example `20261121143005`), generated once when the chat starts with the system clock (`date +%Y%m%d%H%M%S`, or `Get-Date -Format yyyyMMddHHmmss` in PowerShell), never invented, and used for all its files. Create a file only when it has something to record: the Plan always exists, while Questions, Assumptions and TechnicalDebt are created with their first entry. Never create an empty or placeholder file. Read a file's template when you create it or add an entry to it.
 
