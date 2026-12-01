@@ -34,6 +34,9 @@ Here are some of the skills created by me, or inspired by other communities' ski
 #### Git Skills
 * [Git Commit](./.agents/skills/git-commit/SKILL.md) - A skill to create high-quality git commits that follow the Conventional Commits specification. Inspects the working tree, splits changes into logical commits, stages precisely, and writes well-formed conventional commit messages (type(scope): subject, body, footers).
 
+#### Workflow Skills
+* [Session Workflow](./.agents/skills/session-workflow/SKILL.md) - A skill to run a work session with its state in files under `docs/sessions/`, so any agent can resume it. Asks before assuming, plans in stages and gets approval before coding, stops and asks on breaking changes and bugs, registers technical debt, and documents what is implemented.
+
 
 ### Other skills (Famous and Relevant)
 Other famous and relevant skills that I find useful:
