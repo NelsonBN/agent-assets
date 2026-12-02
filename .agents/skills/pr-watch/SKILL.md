@@ -36,6 +36,7 @@ No `jq` or language runtime is needed: JSON is filtered with `gh --jq`. Use Bash
 
 **Never**
 
+- **Never touch a thread a human resolved**, in particular one marked "Resolved as Won't fix" or any other closed-without-fix decision: no reply, no reopen, no code change for it, and no re-raising its point from a review body or loose comment (see [Threads closed by a human](#fetch-state-step-2)). The human's decision is final; this overrides the exit condition and any bot's repeated finding.
 - **Never force-push, rewrite history, or edit global git configuration.**
 - **Never print, commit, or post tokens, credentials, or secrets.**
 - **Never stage temporary files** (see [Temporary files](#temporary-files)): stage by explicit path, never with `git add .` or `git add -A`.
@@ -97,7 +98,7 @@ The query returns at most 100 comments per thread, and `totalComments` is the re
 gh api graphql --paginate -f threadId=<THREAD_ID> -f query='query($threadId:ID!,$endCursor:String){node(id:$threadId){... on PullRequestReviewThread{comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body}}}}}' --jq '.data.node.comments.nodes[] | {id:.databaseId, author:.author.login, type:.author.__typename, body:.body}'
 ```
 
-Loose (non-review) comments. Skip the ones from bots that only post links or status (deploy previews, CI summaries), and your own (signature and authenticated login, see [Answering each kind of comment](#answering-each-kind-of-comment)). A loose comment that a later signed comment of yours already quotes or names is answered: skip it too, as for review bodies:
+Loose (non-review) comments. Skip the ones from bots that only post links or status (deploy previews, CI summaries), the ones that only restate a thread a human closed (see below), and your own (signature and authenticated login, see [Answering each kind of comment](#answering-each-kind-of-comment)). A loose comment that a later signed comment of yours already quotes or names is answered: skip it too, as for review bodies:
 
 ```text
 gh api repos/{owner}/{repo}/issues/<PR>/comments --paginate --jq '.[] | {id:.id, author:.user.login, type:.user.type, body:.body}'
@@ -109,7 +110,15 @@ Review bodies. A review has a summary text that is not a thread, so it cannot be
 gh api repos/{owner}/{repo}/pulls/<PR>/reviews --paginate --jq '.[] | select(.body != "") | {id:.id, author:.user.login, type:.user.type, state:.state, body:.body}'
 ```
 
-Read each body and ignore what only repeats an existing thread or states a status ("No open issues", "resolved since last review"). Treat any other point as a loose comment: verify it, and answer it with a signed `gh pr comment`. There is no thread to resolve, so say in that comment what was done (the commit hash, or "no code change" with the evidence). Do not answer the same review body twice: skip it once a signed comment of yours quotes or names its point.
+**Threads closed by a human.** The open-thread query hides resolved threads, so a point a person already closed (for example "Resolved as Won't fix") would come back as new through a review body or loose comment. List the resolved threads and who resolved them:
+
+```text
+gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reviewThreads(first:50,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{isResolved resolvedBy{login} path comments(first:1){nodes{body}}}}}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==true) | {resolvedBy:.resolvedBy.login, path:.path, body:.comments.nodes[0].body}'
+```
+
+A thread resolved by the human (the authenticated account, `gh api user --jq .login`, when the agent did not do it in this run) is a closed decision, not a pending point. Never reopen it, answer it, or change code for it, and ignore any review body or loose comment that only restates its point. If you are unsure whether a point matches, ask the user instead of acting.
+
+Read each body and ignore what only repeats an existing thread (open or closed by a human) or states a status ("No open issues", "resolved since last review"). Treat any other point as a loose comment: verify it, and answer it with a signed `gh pr comment`. There is no thread to resolve, so say in that comment what was done (the commit hash, or "no code change" with the evidence). Do not answer the same review body twice: skip it once a signed comment of yours quotes or names its point.
 
 Checks and merge state (`bucket` is `pass`, `fail`, `pending`, `skipping` or `cancel`; see [Failing and pending checks](#failing-and-pending-checks)):
 
