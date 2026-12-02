@@ -78,7 +78,7 @@ git rev-parse --abbrev-ref "@{u}"
 git status --porcelain
 ```
 
-The current branch, and the upstream it tracks, must be `headRefName`; HEAD must be `headRefOid` (or ahead of it by your own unpushed commits); `git status --porcelain` must show nothing unrelated. If anything differs, stop and ask the user; never switch branch, stash or reset on your own.
+The current branch must be `headRefName`, and its upstream must be that branch on the remote (`<remote>/<headRefName>`, for example `origin/feature` for `feature`); HEAD must be `headRefOid` (or ahead of it by your own unpushed commits); `git status --porcelain` must show nothing unrelated. If anything differs, stop and ask the user; never switch branch, stash or reset on your own.
 
 ### Fetch state (step 2)
 
