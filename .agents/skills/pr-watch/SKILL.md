@@ -96,7 +96,7 @@ The query returns at most 100 comments per thread, and `totalComments` is the re
 gh api graphql --paginate -f threadId=<THREAD_ID> -f query='query($threadId:ID!,$endCursor:String){node(id:$threadId){... on PullRequestReviewThread{comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body}}}}}' --jq '.data.node.comments.nodes[] | {author:.author.login, type:.author.__typename, body:.body}'
 ```
 
-Loose (non-review) comments. Skip the ones from bots that only post links or status (deploy previews, CI summaries):
+Loose (non-review) comments. Skip the ones from bots that only post links or status (deploy previews, CI summaries), and your own (signature and authenticated login, see [Answering each kind of comment](#answering-each-kind-of-comment)). A loose comment that a later signed comment of yours already quotes or names is answered: skip it too, as for review bodies:
 
 ```text
 gh api repos/{owner}/{repo}/issues/<PR>/comments --paginate --jq '.[] | {id:.id, author:.user.login, type:.user.type, body:.body}'
