@@ -1,7 +1,7 @@
 ---
 name: pr-watch
 description: Watches a GitHub pull request until everything is resolved - reads review comments (bots and humans) and CI checks, verifies and answers each point with evidence, resolves the threads, and reports. Use ALWAYS right after opening a PR, and also when asked to check, watch, follow up on, or close the comments of a PR.
-allowed-tools: Bash(gh:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git fetch:*), Bash(git merge-tree:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(rm .tmp/pr-watch/:*), Bash(rm -f .tmp/pr-watch/:*), Bash(sleep:*), Read, Edit, Write, Grep
+allowed-tools: Bash(gh:*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git branch --show-current:*), Bash(git fetch:*), Bash(git merge-tree:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(rm .tmp/pr-watch/:*), Bash(rm -f .tmp/pr-watch/:*), Bash(sleep:*), Read, Edit, Write, Grep
 ---
 
 # Watch a PR until it is done
@@ -42,7 +42,7 @@ No `jq` or language runtime is needed: JSON is filtered with `gh --jq`. Use Bash
 ## Flow
 
 ```text
-1. Identify the PR            -> number, repo, branch
+1. Identify the PR            -> number, repo, head branch and SHA; verify the local checkout matches (see Commands)
 2. Fetch state                -> open threads, loose comments, review bodies, checks, merge state
 3. Triage each item           -> already answered by me (skip) / bot / human / design-level / HIGH-RISK / noise
 4. Verify the claim           -> reproduce; still valid on current HEAD?
@@ -62,6 +62,20 @@ No `jq` or language runtime is needed: JSON is filtered with `gh --jq`. Use Bash
 ## Commands
 
 `<PR>` is the PR number. Get it with `gh pr view --json number --jq .number` when you are on the PR's branch.
+
+### Verify the checkout (step 1)
+
+Before any pass that commits or pushes, check that the local checkout is the PR's head. Identifying the PR does not tell you which branch you are on, and a fix or push from the wrong one lands on the wrong branch.
+
+```text
+gh pr view <PR> --json headRefName,headRefOid
+git branch --show-current
+git rev-parse HEAD
+git rev-parse --abbrev-ref "@{u}"
+git status --porcelain
+```
+
+The current branch, and the upstream it tracks, must be `headRefName`; HEAD must be `headRefOid` (or ahead of it by your own unpushed commits); `git status --porcelain` must show nothing unrelated. If anything differs, stop and ask the user; never switch branch, stash or reset on your own.
 
 ### Fetch state (step 2)
 
