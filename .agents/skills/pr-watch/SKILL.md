@@ -225,12 +225,12 @@ Any comment after yours that does not meet both tests is new input: handle it as
 
 - **Security or privacy:** a real vulnerability, an authentication/authorization change, a secret, injection, exposure of personal data.
 - **Data integrity:** data loss or corruption, migrations, destructive operations.
-- **Breaking changes:** a change to a public API, contract, version or behavior that other code or users already depend on (not to code this PR introduces).
+- **Breaking changes:** a change to a public API, contract, version or behavior that other code or users already depend on.
 - **Production impact:** deployment, infrastructure, CI/CD or release configuration, a performance or reliability regression.
 - **Dependencies and licensing:** adding, removing, or upgrading packages; license or compliance concerns.
 - **Scope or policy:** removing tests or checks, lowering quality gates, disabling a rule or warning to make something pass.
 
-If the test leaves you unsure, verify the claim first. A claim that does not hold, or a fix confined to code this PR adds, is not high-risk. Treat it as high-risk only when real harm is still possible after that.
+If the test leaves you unsure, verify the claim first. A claim that does not hold is not high-risk. Whether the code is new in this PR does not matter, only the potential harm: a secret in a new file or a destructive migration still cannot be undone by a follow-up commit. Treat it as high-risk when real harm is still possible after verifying.
 
 For each high-risk item, verify the claim as usual so the user decides with facts, then **do not** change code, push, dismiss the claim, or resolve the thread, even if you are confident, even if it comes from a bot. Ask once per pass: put every high-risk item of the pass in a single direct message (not a line in the final report), so the user decides them together instead of being interrupted per item. For each, give what the reviewer said, your verification result, the options with their trade-offs, your recommendation, and the cost of each option. Do not count the item as handled and do not treat the exit condition as met while it is pending. Once they decide, act as decided: apply it, answer on the thread (signed, citing the commit if any), and resolve it, following the usual rules for bots and humans.
 
