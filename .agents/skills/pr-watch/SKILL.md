@@ -210,12 +210,12 @@ Resolving this thread.
 
 **Human:** answer on the merits and, right below, **ask** whether it makes sense and whether they agree to close the thread. Resolve only after they agree, or after you applied what they asked. If they add context, handle the context first. This applies to the whole thread as soon as a human has commented in it, even if a bot opened it.
 
-**Already answered by you:** before triaging a thread, look at its last comment. If it starts with the signature, you were the last to speak (the agent posts with the user's own account, so the author login does not tell you; the signature does).
+**Already answered by you:** before triaging a thread, look at its last comment. If it starts with the signature **and** its author login is the authenticated account (`gh api user --jq .login`), you were the last to speak. Neither is enough alone: the signature is public text anyone can copy, and the agent posts with the user's own account, so the login does not tell an agent reply from a person's. Both together do.
 
 - Human thread: it is waiting for them. Skip it, post nothing, and keep it in the state of the pass so no-progress detection can see that nothing changed. A second reply with no new input only adds noise and burns the "same thread re-raised" limit.
 - Bot thread: it was answered but not resolved (for example the resolve call failed). Resolve it without posting a second comment.
 
-Any comment after yours that is not signed is new input: handle it as a fresh comment.
+Any comment after yours that does not meet both tests is new input: handle it as a fresh comment.
 
 ## When to stop and ask
 
