@@ -10,6 +10,8 @@ Opening the PR is not the end of the task. Run this right after opening it, and 
 
 **Exit condition:** zero unresolved review threads, all checks passing, **and** no merge conflicts with the base branch (see [Merge conflicts](#merge-conflicts)). Then stop and report.
 
+Do not report success on the first pass after opening the PR or after a push: automated reviewers post asynchronously, so checks can be green before their threads exist. Re-fetch once after the minimum wait between passes (see [Loop guard rails](#loop-guard-rails)) and finish only if the state is still clean.
+
 ## Requirements
 
 - `git` and the GitHub CLI `gh`, authenticated with `repo` scope (`gh auth status`), run inside a clone of the PR's repository (or add `--repo OWNER/REPO` to `gh pr ...`). If one is missing, stop and tell the user what to install or fix.
@@ -55,7 +57,8 @@ No `jq` or language runtime is needed: JSON is filtered with `gh --jq`. Use Bash
    Then run the project validation once and PUSH all the commits of the pass together (one push = one fix round)
 6. COMMENT on each thread (signed), summarizing the changes made and citing its commit hash (or stating "no code change" plus the evidence when there is no commit)
 7. RESOLVE each thread        -> bot: now / human: after they agree
-8. Re-check (step 2)          -> repeat while the exit condition is not met AND no guard rail has tripped
+8. Re-check (step 2)          -> repeat while the exit condition is not met AND no guard rail has tripped;
+                                 a clean state must hold on one more pass after opening the PR or a push
 9. Report
 ```
 
