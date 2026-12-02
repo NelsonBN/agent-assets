@@ -164,7 +164,7 @@ The cycle runs until the exit condition is met, but it must never run forever: n
 | Maximum passes | 12 per invocation | Hard ceiling, whatever else happens |
 | Minimum wait between passes | 5 minutes | Faster polling only produces identical passes and burns API quota |
 | Maximum elapsed time | 2 hours per invocation | Bots and CI settle well within it; humans do not answer on this time scale |
-| No-progress detection | 3 consecutive passes with the same state | State = set of open thread ids + each check's status. Nothing changed means waiting longer will not help (typically a human has not answered yet) |
+| No-progress detection | 3 consecutive passes with the same state | State = open thread ids, each thread's latest comment id, review body ids, and each check's status. Nothing changed means waiting longer will not help (typically a human has not answered yet) |
 | Fix rounds (pushes) | 3 per invocation | A round is one push, however many commits it carries. Every push can trigger a new bot review and new checks; an unbounded fix/push cycle never converges |
 | Same thread re-raised | 2 replies | If a reviewer insists after two answers, it is a disagreement for the user to settle, not for you to out-argue |
 | Failing check re-runs | 1 re-run per check | A check that fails twice is a real failure or an infrastructure problem, not something to retry in a loop |
