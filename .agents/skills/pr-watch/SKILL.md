@@ -82,10 +82,16 @@ The current branch, and the upstream it tracks, must be `headRefName`; HEAD must
 Open review threads. Output is one JSON object per thread: `threadId` is needed to resolve it, `commentId` (the root comment) to reply to it, and `comments` lists every comment of the thread in order, so replies and objections are never missed. Each comment carries `type` (`Bot` or `User`): triage a thread by the `type` of all its comments, to pick the bot or human rule in [Answering each kind of comment](#answering-each-kind-of-comment). A thread is a bot thread only while every comment that is not your own signed reply comes from a `Bot`; one human comment anywhere in it, even in a thread a bot started, makes it a human thread. Do not guess from the login; bots such as Copilot have logins that look like a person's.
 
 ```text
-gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reviewThreads(first:50,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated path comments(first:100){nodes{databaseId author{login __typename} body originalCommit{oid}}}}}}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==false) | {threadId:.id, commentId:.comments.nodes[0].databaseId, path:.path, outdated:.isOutdated, commit:.comments.nodes[0].originalCommit.oid, comments:[.comments.nodes[] | {author:.author.login, type:.author.__typename, body:.body}]}'
+gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reviewThreads(first:50,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated path comments(first:100){totalCount nodes{databaseId author{login __typename} body originalCommit{oid}}}}}}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==false) | {threadId:.id, commentId:.comments.nodes[0].databaseId, path:.path, outdated:.isOutdated, commit:.comments.nodes[0].originalCommit.oid, totalComments:.comments.totalCount, comments:[.comments.nodes[] | {author:.author.login, type:.author.__typename, body:.body}]}'
 ```
 
 `{owner}` and `{repo}` are filled in by `gh` from the current repository. Outside a clone, replace them with the real values.
+
+The query returns at most 100 comments per thread, and `totalComments` is the real number. If it is greater than the items in `comments`, page the whole thread before triaging or resolving it, so the "last comment" really is the last:
+
+```text
+gh api graphql --paginate -f threadId=<THREAD_ID> -f query='query($threadId:ID!,$endCursor:String){node(id:$threadId){... on PullRequestReviewThread{comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{databaseId author{login __typename} body}}}}}' --jq '.data.node.comments.nodes[] | {author:.author.login, type:.author.__typename, body:.body}'
+```
 
 Loose (non-review) comments. Skip the ones from bots that only post links or status (deploy previews, CI summaries):
 
