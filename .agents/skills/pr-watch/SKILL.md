@@ -45,7 +45,8 @@ No `jq` or language runtime is needed: JSON is filtered with `gh --jq`. Use Bash
 
 ```text
 1. Identify the PR            -> number, repo, head branch and SHA; verify the local checkout matches (see Commands)
-2. Fetch state                -> open threads, loose comments, review bodies, checks, merge state
+2. Fetch state                -> open threads, loose comments, review bodies, checks, merge state;
+                                 if the PR is CLOSED or MERGED, stop without changes
 3. Triage each item           -> already answered by me (skip) / bot / human / design-level / HIGH-RISK / noise
 4. Verify the claim           -> reproduce; still valid on current HEAD?
 5. Act on every item of this pass
@@ -116,6 +117,8 @@ Checks and merge state (`bucket` is `pass`, `fail`, `pending`, `skipping` or `ca
 gh pr checks <PR> --json name,bucket,state,link,workflow
 gh pr view <PR> --json state,mergeable,mergeStateStatus,reviewDecision
 ```
+
+Check `state` first on every pass: if it is `CLOSED` or `MERGED`, stop before processing any feedback, report it, and make no commit, push, reply or resolve.
 
 ### Reply and resolve (steps 6 and 7)
 
