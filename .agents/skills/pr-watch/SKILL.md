@@ -79,7 +79,7 @@ The current branch, and the upstream it tracks, must be `headRefName`; HEAD must
 
 ### Fetch state (step 2)
 
-Open review threads. Output is one JSON object per thread: `threadId` is needed to resolve it, `commentId` (the root comment) to reply to it, and `comments` lists every comment of the thread in order, so replies and objections are never missed. Each comment carries `type` (`Bot` or `User`): triage a thread by the `type` of its first comment, to pick the bot or human rule in [Answering each kind of comment](#answering-each-kind-of-comment). Do not guess from the login; bots such as Copilot have logins that look like a person's.
+Open review threads. Output is one JSON object per thread: `threadId` is needed to resolve it, `commentId` (the root comment) to reply to it, and `comments` lists every comment of the thread in order, so replies and objections are never missed. Each comment carries `type` (`Bot` or `User`): triage a thread by the `type` of all its comments, to pick the bot or human rule in [Answering each kind of comment](#answering-each-kind-of-comment). A thread is a bot thread only while every comment that is not your own signed reply comes from a `Bot`; one human comment anywhere in it, even in a thread a bot started, makes it a human thread. Do not guess from the login; bots such as Copilot have logins that look like a person's.
 
 ```text
 gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='query($owner:String!,$repo:String!,$pr:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reviewThreads(first:50,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id isResolved isOutdated path comments(first:100){nodes{databaseId author{login __typename} body originalCommit{oid}}}}}}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved==false) | {threadId:.id, commentId:.comments.nodes[0].databaseId, path:.path, outdated:.isOutdated, commit:.comments.nodes[0].originalCommit.oid, comments:[.comments.nodes[] | {author:.author.login, type:.author.__typename, body:.body}]}'
@@ -202,7 +202,7 @@ Resolving this thread.
 
 **Bot (Copilot and similar):** answer on the merits with evidence, say you are going to resolve it, and resolve it. No need to wait for anyone.
 
-**Human:** answer on the merits and, right below, **ask** whether it makes sense and whether they agree to close the thread. Resolve only after they agree, or after you applied what they asked. If they add context, handle the context first.
+**Human:** answer on the merits and, right below, **ask** whether it makes sense and whether they agree to close the thread. Resolve only after they agree, or after you applied what they asked. If they add context, handle the context first. This applies to the whole thread as soon as a human has commented in it, even if a bot opened it.
 
 **Already answered by you:** before triaging a thread, look at its last comment. If it starts with the signature, you were the last to speak (the agent posts with the user's own account, so the author login does not tell you; the signature does).
 
