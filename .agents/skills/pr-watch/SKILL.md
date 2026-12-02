@@ -218,7 +218,8 @@ Resolving this thread.
 
 **Already answered by you:** before triaging a thread, look at its last comment. If it starts with the signature **and** its author login is the authenticated account (`gh api user --jq .login`), you were the last to speak. Neither is enough alone: the signature is public text anyone can copy, and the agent posts with the user's own account, so the login does not tell an agent reply from a person's. Both together do.
 
-- Human thread: it is waiting for them. Skip it, post nothing, and keep it in the state of the pass so no-progress detection can see that nothing changed. A second reply with no new input only adds noise and burns the "same thread re-raised" limit.
+- Human thread waiting for their consent: skip it, post nothing, and keep it in the state of the pass so no-progress detection can see that nothing changed. A second reply with no new input only adds noise and burns the "same thread re-raised" limit.
+- Human thread whose closure conditions are already met (you applied exactly what they asked, or they agreed, and your signed reply is posted) but that is still open: the resolve call failed. Retry only the resolve, without a second comment.
 - Bot thread: it was answered but not resolved (for example the resolve call failed). Resolve it without posting a second comment.
 
 Any comment after yours that does not meet both tests is new input: handle it as a fresh comment.
