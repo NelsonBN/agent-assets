@@ -1,6 +1,6 @@
 ---
 name: session-workflow
-description: "Run a work session with its state in files under docs/sessions/ so any agent can resume it: ask before assuming, plan in stages and get approval before coding, stop and ask on breaking changes and bugs, register technical debt, and document what is implemented. Use when starting or resuming a feature, fix or multi-step task of 3 or more tasks or with open questions, before writing code (not for small, unambiguous changes), when creating or updating a plan, or when the user mentions session files, questions, gaps, blocked tasks, breaking changes, bugs, technical debt or documenting implemented work."
+description: "Run a work session with its state in files under .tmp/session-workflows/ so any agent can resume it: ask before assuming, plan in stages and get approval before coding, stop and ask on breaking changes and bugs, register technical debt, and document what is implemented. Use when starting or resuming a feature, fix or multi-step task of 3 or more tasks or with open questions, before writing code (not for small, unambiguous changes), when creating or updating a plan, or when the user mentions session files, questions, gaps, blocked tasks, breaking changes, bugs, technical debt or documenting implemented work."
 license: MIT
 ---
 
@@ -14,20 +14,20 @@ A session is one chat. Its id is a timestamp `yyyyMMddHHmmss` (for example `2026
 
 Session files are living documents: update each one in the same step as the work it describes, never in a batch at the end. Another agent may resume at any moment, and a stale file misleads more than a missing one.
 
-`docs/sessions/` must be git-ignored: session files are local working state and are never committed or staged. Section 1 checks that it is.
+Session files are local working state and are never committed or staged. They live only in `.tmp/session-workflows/`, relative to the repository root, a self-ignoring folder: it holds its own `.gitignore` with a single line `*`, which also matches the `.gitignore` itself, so git ignores the whole folder on every OS and shell without editing the project's own `.gitignore`. Section 1 creates it.
 
 | File | Purpose | Template |
 | --- | --- | --- |
-| `docs/sessions/<session-id>.Plan.md` | Staged plan and progress | [plan](references/templates/plan.md) |
-| `docs/sessions/<session-id>.Questions.md` | Questions, gaps, breaking changes and bugs, with ID, type, severity, status, answer | [questions](references/templates/questions.md) |
-| `docs/sessions/<session-id>.Assumptions.md` | Decisions made **without asking**, in detail | [assumptions](references/templates/assumptions.md) |
-| `docs/sessions/<session-id>.TechnicalDebt.md` | Off-path debt awaiting the user's decision | [technical-debt](references/templates/technical-debt.md) |
+| `.tmp/session-workflows/<session-id>.Plan.md` | Staged plan and progress | [plan](references/templates/plan.md) |
+| `.tmp/session-workflows/<session-id>.Questions.md` | Questions, gaps, breaking changes and bugs, with ID, type, severity, status, answer | [questions](references/templates/questions.md) |
+| `.tmp/session-workflows/<session-id>.Assumptions.md` | Decisions made **without asking**, in detail | [assumptions](references/templates/assumptions.md) |
+| `.tmp/session-workflows/<session-id>.TechnicalDebt.md` | Off-path debt awaiting the user's decision | [technical-debt](references/templates/technical-debt.md) |
 
 ## 1. Start of a chat
 
-In a git repository, first check that `docs/sessions/` is ignored (`git check-ignore -q docs/sessions/x`). If not, propose adding it to `.gitignore` (creating the file if needed) and wait for the answer, because "never commit" only holds if git enforces it. Skip outside a git repository.
+Before the first write, make sure `.tmp/session-workflows/.gitignore` exists, containing a single line `*` (create it with your Write tool, which creates the parent folders). That is what makes "never commit" hold without asking the user to edit the project's `.gitignore`. Before staging anything, if `git status` lists something under `.tmp/`, do not stage it; fix the folder's `.gitignore` first.
 
-Then list `docs/sessions/*.Plan.md`. Each belongs to an earlier chat. Ask the user, per session: complete means delete its files?; not complete means finish it first? Never delete without an answer; the files are not in git, so a deletion cannot be recovered. To resume, reuse the session id, re-read the files that exist and continue from the plan's "Last stopped at" line.
+Then list `.tmp/session-workflows/*.Plan.md`. Each belongs to an earlier chat. Ask the user, per session: complete means delete its files?; not complete means finish it first? Never delete without an answer; the files are not in git, so a deletion cannot be recovered. Delete only the session files, never the folder's `.gitignore`, so the folder stays ignored. To resume, reuse the session id, re-read the files that exist and continue from the plan's "Last stopped at" line.
 
 ## 2. Before writing code
 
@@ -71,4 +71,4 @@ Documentation is updated per task, not at the end. A task is not `done` until wh
 
 ## 4. When the feature is done
 
-First check that the plan reflects reality: no task left `todo` / `in progress` and no decision left `pending` by mistake. Session files are git-ignored, so anything that must outlive the session has to move into tracked project documentation before deletion. Suggest moving assumptions that should outlive the session there. Show any open `TD` entries and offer to move them to a backlog first, because the file is their only record. Then ask once whether to delete the session files, all together; never without approval. Feature documentation is not a session file and is never deleted.
+First check that the plan reflects reality: no task left `todo` / `in progress` and no decision left `pending` by mistake. Session files are git-ignored, so anything that must outlive the session has to move into tracked project documentation before deletion. Suggest moving assumptions that should outlive the session there. Show any open `TD` entries and offer to move them to a backlog first, because the file is their only record. Then ask once whether to delete the session files, all together (keeping the folder's `.gitignore`); never without approval. Feature documentation is not a session file and is never deleted.

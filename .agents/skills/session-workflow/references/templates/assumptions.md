@@ -1,4 +1,4 @@
-# Template: `docs/sessions/<session-id>.Assumptions.md`
+# Template: `.tmp/session-workflows/<session-id>.Assumptions.md`
 
 Decisions made without asking the user. No status: it records what was
 decided. Write each so someone who never saw the chat understands it. Add a

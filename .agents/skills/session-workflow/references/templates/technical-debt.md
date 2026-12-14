@@ -1,4 +1,4 @@
-# Template: `docs/sessions/<session-id>.TechnicalDebt.md`
+# Template: `.tmp/session-workflows/<session-id>.TechnicalDebt.md`
 
 Only off-path debt goes here; on-path debt is fixed in the task and not
 recorded. IDs are never reused.

@@ -1,4 +1,4 @@
-# Template: `docs/sessions/<session-id>.Plan.md`
+# Template: `.tmp/session-workflows/<session-id>.Plan.md`
 
 ```markdown
 # Plan - <session-id>
